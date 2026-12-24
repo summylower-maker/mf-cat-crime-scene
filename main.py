@@ -1,62 +1,54 @@
 #!/usr/bin/env python3
-"""Cat Crime Scene: Wordless Comedy entry.
+"""Cat Crime Scene: Wordless Comedy — the entry program.
 
-Renders one wordless comic illustration: a proud orange tabby sits
-beside an overturned flowerpot, soil spilled everywhere, wearing the
-look of a cat that did absolutely nothing.
-
-The finished picture is stored next to this file as entry.png
-(1024 x 1024, under 1 MiB). Running the program copies it, unchanged,
-into the output directory: $MAKEFUN_OUTPUT_DIR when set, otherwise
-./output/entry.png.
+The joke is a picture, not code: a proud orange tabby sits beside the
+flowerpot it definitely did not knock over, soil everywhere, wearing
+the face of a cat with nothing to hide. The picture itself is stored
+next to this file as entry.png; this program only checks it against
+the bounty gate and drops a copy into the output folder.
 """
 
-import os
-import shutil
-import struct
-from pathlib import Path
+import os, pathlib, struct
 
-HERE = Path(__file__).resolve().parent
-SOURCE = HERE / "entry.png"
+ROOT = pathlib.Path(__file__).parent
+PICTURE = ROOT / "entry.png"
 
-# Competition gate (RULES.txt): one square picture, 1024x1024, at most 1 MiB.
-GATE_SIDE = 1024
-GATE_MAX_BYTES = 1_048_576
+# The bounty gate: a square 1024 by 1024 picture, at most 1 MiB.
+SIDE = 1024
+LIMIT = 1_048_576
 
 
-def _check_png(path: Path) -> str | None:
-    """Return an error string if path is not a gate-passing PNG, else None."""
-    size = path.stat().st_size
-    if size > GATE_MAX_BYTES:
-        return f"picture is {size} bytes, over the 1 MiB gate"
-    with path.open("rb") as f:
-        header = f.read(33)
-    if len(header) < 33 or header[:8] != b"\x89PNG\r\n\x1a\n":
-        return "picture is not a PNG file"
-    width, height = struct.unpack(">II", header[16:24])
-    if width != GATE_SIDE or height != GATE_SIDE:
-        return f"picture is {width}x{height}, the gate wants 1024x1024"
-    return None
+def picture_ok(blob):
+    """True when blob is a gate-passing PNG of the right size."""
+    # A real picture is never just a few bytes.
+    if len(blob) < 10_000:
+        return False
+    if len(blob) > LIMIT:
+        return False
+    if blob[:8] != b"\x89PNG\r\n\x1a\n":
+        return False
+    w, h = struct.unpack(">II", blob[16:24])
+    return (w, h) == (SIDE, SIDE)
 
 
-def main() -> int:
-    if not SOURCE.is_file():
-        print(f"missing cat picture: {SOURCE}", flush=True)
+def run():
+    if not PICTURE.exists():
+        print("no cat picture here:", PICTURE)
         return 2
-    if SOURCE.stat().st_size == 0:
-        print(f"cat picture is empty: {SOURCE}", flush=True)
+    blob = PICTURE.read_bytes()
+    if not blob:
+        print("cat picture is empty:", PICTURE)
         return 2
-    problem = _check_png(SOURCE)
-    if problem is not None:
-        print(f"cat picture fails the gate: {problem}", flush=True)
+    if not picture_ok(blob):
+        print("cat picture misses the gate:", PICTURE)
         return 2
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "output")
-    out_dir.mkdir(parents=True, exist_ok=True)
-    dest = out_dir / "entry.png"
-    shutil.copyfile(SOURCE, dest)
-    print(f"wrote {dest} ({dest.stat().st_size} bytes)")
+    target = pathlib.Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "output"))
+    target.mkdir(parents=True, exist_ok=True)
+    dest = target / PICTURE.name
+    dest.write_bytes(blob)
+    print("wrote", dest, "with", len(blob), "bytes")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(run())

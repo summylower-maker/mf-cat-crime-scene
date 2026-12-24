@@ -4,15 +4,13 @@
 
 # Cat Crime Scene: Wordless Comedy
 
-A make.fun picture entry: one wordless comic illustration of a proud
-orange tabby sitting beside a freshly overturned flowerpot, soil
-spilled across the floor, wearing its most convincing innocent face.
-No caption, no lettering, no speech bubbles — the picture carries the
-joke on its own. The picture lives in `entry.png` (1024 × 1024, under
-1 MiB); `main.py` copies it to the output directory. Run it with:
+One picture, no words: a smug orange tabby poses next to the
+flowerpot it swears it never touched, soil all over the floor.
+`main.py` checks the picture against the bounty gate, then copies
+`entry.png` (1024 × 1024, under 1 MiB) into the output folder:
 
 ```sh
 python3 main.py
 ```
 
-See the bounty on [make.fun](https://make.fun/bounty/u-luna-dev-cat-crime-scene-wordless-comedy-f642adae).
+Entry for the [make.fun bounty](https://make.fun/bounty/u-luna-dev-cat-crime-scene-wordless-comedy-f642adae).
